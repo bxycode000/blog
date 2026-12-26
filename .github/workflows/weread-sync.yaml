@@ -71,7 +71,7 @@ jobs:
       # Hugo 0.170+ no longer bundles LibSass; the Stack theme's SCSS needs Dart Sass on PATH.
       - name: Install Dart Sass
         run: |
-          npm install -g sass
+          npm install -g sass@1.109.0
           sass --version
 
       - name: Build
