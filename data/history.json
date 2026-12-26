@@ -1,9 +1,9 @@
 {
  "version": 1,
  "source": "weread-readdata-history",
- "generatedAt": "2026-10-18T00:04:25+08:00",
+ "generatedAt": "2026-12-26T16:01:43+00:00",
  "count": 452,
- "finished": 39,
+ "finished": 37,
  "years": [
   2026,
   2025,
@@ -12,8 +12,27 @@
   2022,
   2020
  ],
- "lastWeekTs": 1791809216,
+ "lastWeekTs": 1797857216,
  "books": [
+  {
+   "id": "817386",
+   "title": "放开那个女巫",
+   "author": "二目",
+   "cover": "https://wfqqreader-1252317822.image.myqcloud.com/cover/386/817386/t6_817386.jpg?imageView2/2/w/144/format/webp",
+   "link": "https://weread.qq.com/web/reader/513323605c78ea5138c63ae",
+   "category": "男生小说-奇幻异界",
+   "status": "read",
+   "progress": 10,
+   "readingTime": 25390,
+   "lastReadDate": "2026-12-07",
+   "finishDate": null,
+   "notes": {
+    "thoughts": 0,
+    "highlights": 0,
+    "bookmarks": 0
+   },
+   "source": "history"
+  },
   {
    "id": "42778366",
    "title": "择日飞升",
@@ -25,6 +44,25 @@
    "progress": 8,
    "readingTime": 28130,
    "lastReadDate": "2026-10-05",
+   "finishDate": null,
+   "notes": {
+    "thoughts": 0,
+    "highlights": 0,
+    "bookmarks": 0
+   },
+   "source": "history"
+  },
+  {
+   "id": "22894975",
+   "title": "原来我是妖二代",
+   "author": "卖报小郎君",
+   "cover": "https://wfqqreader-1252317822.image.myqcloud.com/cover/975/22894975/t6_22894975.jpg?imageView2/2/w/144/format/webp",
+   "link": "https://weread.qq.com/web/reader/e0c329e0715d597fe0c7d73",
+   "category": "男生小说-异术超能",
+   "status": "read",
+   "progress": 9,
+   "readingTime": 15868,
+   "lastReadDate": "2026-09-14",
    "finishDate": null,
    "notes": {
     "thoughts": 0,
@@ -903,25 +941,6 @@
    "notes": {
     "thoughts": 0,
     "highlights": 0,
-    "bookmarks": 0
-   },
-   "source": "history"
-  },
-  {
-   "id": "40055543",
-   "title": "置身事内：中国政府与经济发展",
-   "author": "兰小欢",
-   "cover": "https://cdn.weread.qq.com/weread/cover/52/YueWen_40055543/t6_YueWen_40055543.jpg?imageView2/2/w/144/format/webp",
-   "link": "https://weread.qq.com/web/reader/2a332d10726332f72a34943",
-   "category": "经济理财-财经",
-   "status": "finished",
-   "progress": 100,
-   "readingTime": 8011,
-   "lastReadDate": "2025-01-20",
-   "finishDate": "2025-01-21",
-   "notes": {
-    "thoughts": 0,
-    "highlights": 1,
     "bookmarks": 0
    },
    "source": "history"
@@ -4019,25 +4038,6 @@
    "notes": {
     "thoughts": 0,
     "highlights": 0,
-    "bookmarks": 0
-   },
-   "source": "history"
-  },
-  {
-   "id": "652123",
-   "title": "黄金时代",
-   "author": "王小波",
-   "cover": "https://cdn.weread.qq.com/weread/cover/95/YueWen_652123/t6_YueWen_652123.jpg?imageView2/2/w/144/format/webp",
-   "link": "https://weread.qq.com/web/reader/bb0323c059f35bbb09128b6",
-   "category": "文学-经典作品",
-   "status": "finished",
-   "progress": 99,
-   "readingTime": 21073,
-   "lastReadDate": "2023-12-11",
-   "finishDate": "2023-12-14",
-   "notes": {
-    "thoughts": 4,
-    "highlights": 2,
     "bookmarks": 0
    },
    "source": "history"
