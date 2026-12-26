@@ -30,6 +30,14 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Restore WeRead cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/weread
+          key: weread-${{ github.run_id }}
+          restore-keys: |
+            weread-
+
       - name: Sync WeRead data
         id: sync
         continue-on-error: true

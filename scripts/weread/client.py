@@ -14,9 +14,9 @@ import urllib.request
 GATEWAY = "https://i.weread.qq.com/api/agent/gateway"
 SKILL_VERSION = os.environ.get("WEREAD_SKILL_VERSION", "1.0.7")
 
-MAX_WORKERS = 4
+MAX_WORKERS = 2
 TIMEOUT = 30
-RETRIES = 3
+RETRIES = 5
 BACKOFF = 1.5
 THROTTLE = 0.12
 
