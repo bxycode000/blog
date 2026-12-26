@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 
 GATEWAY = "https://i.weread.qq.com/api/agent/gateway"
-SKILL_VERSION = os.environ.get("WEREAD_SKILL_VERSION", "1.0.5")
+SKILL_VERSION = os.environ.get("WEREAD_SKILL_VERSION", "1.0.7")
 
 MAX_WORKERS = 4
 TIMEOUT = 30
@@ -65,8 +65,8 @@ def api(name: str, *, timeout: int = TIMEOUT, retries: int = RETRIES, **params):
                 time.sleep(BACKOFF * (attempt + 1) + random.random() * 0.5)
             continue
 
-        if data.get("upgrade_info"):
-            raise WeReadError(f"服务端要求升级 skill：{data['upgrade_info']}")
+        # upgrade_info 只是非阻塞升级通知：同一回包里的业务数据仍然有效。
+        data.pop("upgrade_info", None)
         if data.get("errcode"):
             raise WeReadError(f"{name} 返回 errcode={data['errcode']}: {data.get('errmsg', '')}")
         return data
