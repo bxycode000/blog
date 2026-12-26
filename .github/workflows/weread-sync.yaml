@@ -68,10 +68,15 @@ jobs:
           hugo-version: "latest"
           extended: true
 
-      # Hugo 0.170+ no longer bundles LibSass; the Stack theme's SCSS needs Dart Sass on PATH.
+      # Hugo 0.170+ needs a native Dart Sass compiler on PATH. The npm "sass"
+      # package is pure JavaScript and cannot speak Hugo's --embedded protocol.
       - name: Install Dart Sass
         run: |
-          npm install -g sass@1.109.0
+          curl -fsSL --retry 3 --retry-delay 2 \
+            https://github.com/sass/dart-sass/releases/download/1.109.0/dart-sass-1.109.0-linux-x64.tar.gz \
+            -o /tmp/dart-sass.tar.gz
+          sudo tar -xzf /tmp/dart-sass.tar.gz -C /opt
+          sudo ln -sf /opt/dart-sass/sass /usr/local/bin/sass
           sass --version
 
       - name: Build
