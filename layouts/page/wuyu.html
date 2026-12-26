@@ -1,6 +1,6 @@
 {{ define "body-class" }}wuyu-page{{ end }}
 {{ define "main" }}
-{{- $data := site.Data.wuyu | default dict -}}
+{{- $data := hugo.Data.wuyu | default dict -}}
 {{- $books := $data.books | default slice -}}
 {{- $movies := $data.movies | default slice -}}
 {{- $anime := $data.anime | default slice -}}

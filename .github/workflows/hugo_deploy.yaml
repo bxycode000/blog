@@ -29,25 +29,8 @@ jobs:
           sudo tar -xzf /tmp/dart-sass.tar.gz -C /opt
           sudo ln -sf /opt/dart-sass/sass /usr/local/bin/sass
           sass --version
-      - name: Debug Sass toolchain
-        run: |
-          echo "which sass: $(command -v sass)"
-          echo "resolved sass: $(readlink -f "$(command -v sass)")"
-          echo "sass --version: $(sass --version)"
-          ls -la /opt/dart-sass /opt/dart-sass/src /usr/local/bin/sass
-          file /opt/dart-sass/sass
-          echo "DART_SASS_BINARY=${DART_SASS_BINARY:-unset}"
-          echo "PATH=$PATH"
       - name: Build Web
-        run: |
-          set +e
-          hugo -e stack --destination public/blog > /tmp/hugo-build.log 2>&1
-          code=$?
-          cat /tmp/hugo-build.log
-          if [ "$code" -ne 0 ]; then
-            tail -c 6000 /tmp/hugo-build.log | python3 -c 'import sys,urllib.parse; print("::error title=HugoBuildLog::" + urllib.parse.quote(sys.stdin.read(), safe=""))'
-          fi
-          exit "$code"
+        run: hugo -e stack --destination public/blog
 
       - name: Assemble site root
         run: |

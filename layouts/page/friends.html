@@ -1,8 +1,8 @@
 {{ define "body-class" }}friends-page{{ end }}
 
 {{ define "main" }}
-{{- $friends := site.Data.friends | default slice -}}
-{{- $software := site.Data.software | default slice -}}
+{{- $friends := hugo.Data.friends | default slice -}}
+{{- $software := hugo.Data.software | default slice -}}
 {{- $avatar := .Site.Params.sidebar.avatar | default "images/avatar-256.webp" -}}
 {{- $avatarFallback := .Site.Params.sidebar.avatarFallback | default $avatar -}}
 <div class="friends-wrap">

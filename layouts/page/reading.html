@@ -59,7 +59,7 @@
   {{- end -}}
   {{- if gt $year 0 -}}{{- $yearSet = merge $yearSet (dict (string $year) true) -}}{{- end -}}
 {{- end -}}
-{{- range site.Data.history.books | default slice -}}
+{{- range hugo.Data.history.books | default slice -}}
   {{- $b := . -}}
   {{- $key := printf "%s|%s" ($b.title | default "") ($b.author | default "") -}}
   {{- if index $shelfKeys $key -}}{{- continue -}}{{- end -}}
