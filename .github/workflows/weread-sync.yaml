@@ -73,7 +73,7 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: "latest"
+          hugo-version: "0.173.1"
           extended: true
 
       # Hugo 0.170+ needs a native Dart Sass compiler on PATH. The npm "sass"
