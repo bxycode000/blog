@@ -9,6 +9,11 @@
 <script src="{{ $splitScript.RelPermalink }}" integrity="{{ $splitScript.Data.Integrity }}" defer></script>
 {{- end }}
 
+{{- with resources.Get "js/reading-rail.js" }}
+{{- $railScript := . | minify | fingerprint "sha256" }}
+<script src="{{ $railScript.RelPermalink }}" integrity="{{ $railScript.Data.Integrity }}" defer></script>
+{{- end }}
+
 {{- if not .Params.image }}
 <meta property="og:image" content="{{ "/images/og-cover.png" | absURL }}">
 <meta property="og:image:width" content="1200">

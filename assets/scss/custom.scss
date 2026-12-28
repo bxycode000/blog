@@ -1229,3 +1229,257 @@ footer.site-footer::before {
 @import "footer-stats";
 @import "friends";
 @import "wuyu";
+
+/* ---------- 文章页：右侧阅读进度栏（宽桌面） + 顶部细条（窄屏） ---------- */
+:root {
+    --rail-w: 140px;
+    --rail-gap: 16px;
+    --rail-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --rail-track: rgba(138, 90, 43, .26);
+    --rail-bar-font: 0.6rem;
+}
+
+:root[data-scheme="dark"] {
+    --rail-track: rgba(217, 174, 121, .30);
+}
+
+body.article-page .article-content h2,
+body.article-page .article-content h3,
+body.article-page .article-content h4 {
+    scroll-margin-top: 24px;
+}
+
+/* 窄屏顶部阅读进度细条 */
+.reading-topbar {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 120;
+    background: transparent;
+    pointer-events: none;
+}
+
+.reading-topbar-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--accent-color);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
+}
+
+/* 宽桌面：固定在正文右缘之外的空白区，不占正文布局宽度 */
+.article-rail {
+    display: none;
+    position: fixed;
+    z-index: 10;
+    top: var(--main-top-padding);
+    left: 0;
+    width: var(--rail-w);
+    max-height: calc(100vh - var(--main-top-padding) - 34px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-top: 4px;
+    font-family: var(--base-font-family, "Lato", sans-serif);
+    font-size: 1.25rem;
+    line-height: 1.55;
+    color: var(--card-text-color-secondary);
+}
+
+@media (min-width: 1280px) {
+    body.article-page > .article-rail {
+        display: block;
+    }
+
+    body.article-page > .reading-topbar {
+        display: none;
+    }
+}
+
+@media (min-width: 1440px) {
+    :root {
+        --rail-w: 168px;
+        --rail-bar-font: 0.7rem;
+    }
+}
+
+/* 栏顶文章标题：大标题滚出视口后出现 */
+.article-rail .rail-title {
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(6px);
+    margin-bottom: 0;
+    transition: opacity .28s ease, transform .28s ease, max-height .28s ease, margin-bottom .28s ease;
+}
+
+.article-rail.rail-title-on .rail-title {
+    max-height: 8.4em;
+    opacity: 1;
+    transform: none;
+    margin-bottom: 20px;
+}
+
+.article-rail .rail-title a {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: var(--serif-font-family);
+    font-size: 1.5rem;
+    line-height: 1.45;
+    color: var(--card-text-color-main);
+    text-decoration: none;
+}
+
+.article-rail .rail-title a:hover {
+    color: var(--accent-color);
+}
+
+.article-rail .rail-label {
+    margin-bottom: 10px;
+    font-family: var(--rail-mono);
+    font-size: 1rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--card-text-color-secondary);
+}
+
+.article-rail .rail-label--prog {
+    margin-top: 26px;
+}
+
+.article-rail .rail-tree {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.article-rail .rail-link {
+    display: flex;
+    align-items: baseline;
+    padding: 3px 0;
+    font-size: 1.22rem;
+    line-height: 1.5;
+    color: var(--card-text-color-secondary);
+    text-decoration: none;
+    transition: color .15s ease;
+}
+
+.article-rail .rail-link[hidden] {
+    display: none;
+}
+
+.article-rail .rail-link .rail-br {
+    flex: none;
+    width: 1.35em;
+    font-family: var(--rail-mono);
+    font-size: .95em;
+    color: var(--card-text-color-tertiary);
+}
+
+.article-rail .rail-link .rail-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.article-rail .rail-link--h3 {
+    padding-left: 12px;
+    font-size: 1.12rem;
+}
+
+.article-rail .rail-link:hover {
+    color: var(--card-text-color-main);
+}
+
+.article-rail .rail-link:hover .rail-br {
+    color: var(--accent-color);
+}
+
+.article-rail .rail-link.is-parent,
+.article-rail .rail-link.is-active {
+    color: var(--accent-color);
+}
+
+.article-rail .rail-link.is-parent .rail-br,
+.article-rail .rail-link.is-active .rail-br {
+    color: var(--accent-color);
+}
+
+.article-rail .rail-link.is-active {
+    font-weight: 600;
+}
+
+.article-rail .rail-prog {
+    color: var(--card-text-color-secondary);
+}
+
+.article-rail .rail-bar {
+    display: block;
+    overflow: hidden;
+    font-family: var(--rail-mono);
+    font-size: var(--rail-bar-font);
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--rail-track);
+}
+
+.article-rail .rail-bar b {
+    font-weight: 400;
+    color: var(--accent-color);
+}
+
+.article-rail .rail-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    font-family: var(--rail-mono);
+    font-size: 1.08rem;
+    letter-spacing: .02em;
+}
+
+.article-rail .rail-pct {
+    color: var(--accent-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.article-rail .rail-time {
+    color: var(--card-text-color-secondary);
+}
+
+.article-rail .rail-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid var(--card-separator-color);
+    font-size: 1.15rem;
+    color: var(--card-text-color-secondary);
+    text-decoration: none;
+}
+
+.article-rail .rail-top .rail-br {
+    font-family: var(--rail-mono);
+    color: var(--card-text-color-tertiary);
+}
+
+.article-rail .rail-top:hover,
+.article-rail .rail-top:hover .rail-br {
+    color: var(--accent-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .article-rail .rail-title {
+        transition: none;
+    }
+}
