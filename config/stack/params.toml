@@ -1,6 +1,7 @@
 mainSections   = ["post"]
 rssFullContent = true
-favicon        = "favicon.ico"
+# favicon 统一由 layouts/_partials/head/custom.html 用 relURL 输出（绝对路径，4 种尺寸）；
+# 这里不再设置：主题会把它当本地资源并回退成相对路径 "favicon.ico"，在 /p/<slug>/ 下变成 404（Item 2）
 
 [footer]
     since = 2026
