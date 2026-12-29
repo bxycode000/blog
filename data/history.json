@@ -1,9 +1,9 @@
 {
  "version": 1,
  "source": "weread-readdata-history",
- "generatedAt": "2026-12-27T22:45:05+00:00",
- "count": 452,
- "finished": 37,
+ "generatedAt": "2026-12-29T02:08:03+00:00",
+ "count": 451,
+ "finished": 36,
  "years": [
   2026,
   2025,
@@ -12,7 +12,7 @@
   2022,
   2020
  ],
- "lastWeekTs": 1797857216,
+ "lastWeekTs": 1798462016,
  "books": [
   {
    "id": "817386",
@@ -102,25 +102,6 @@
    "readingTime": 32366,
    "lastReadDate": "2026-07-20",
    "finishDate": "2026-07-26",
-   "notes": {
-    "thoughts": 0,
-    "highlights": 0,
-    "bookmarks": 0
-   },
-   "source": "history"
-  },
-  {
-   "id": "466675",
-   "title": "盘龙",
-   "author": "我吃西红柿",
-   "cover": "https://wfqqreader-1252317822.image.myqcloud.com/cover/675/466675/t6_466675.jpg?imageView2/2/w/144/format/webp",
-   "link": "https://weread.qq.com/web/reader/c4732940571ef3c47e81958",
-   "category": "男生小说-奇幻异界",
-   "status": "finished",
-   "progress": 100,
-   "readingTime": 201949,
-   "lastReadDate": "2026-07-06",
-   "finishDate": "2025-05-19",
    "notes": {
     "thoughts": 0,
     "highlights": 0,
