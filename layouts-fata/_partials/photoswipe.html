@@ -1,0 +1,17 @@
+{{/* Existing local PhotoSwipe distribution; no CDN, no new dependency. */}}
+<script type="module">
+import PhotoSwipeLightbox from '{{ "vendor/photoswipe/photoswipe-lightbox.esm.min.js" | relURL }}';
+const root = document.querySelector('.article-content');
+if (root) {
+  const images = [...root.querySelectorAll('.image-link img')];
+  /* Lazy images initialize as they decode; a missing/off-screen image never blocks the rest. */
+  images.forEach(img => {
+    const update = () => {
+      const a = img.closest('a');
+      if (img.naturalWidth) { a.dataset.pswpWidth = img.naturalWidth; a.dataset.pswpHeight = img.naturalHeight; }
+    };
+    if (img.complete) update(); else { img.addEventListener('load', update, {once:true}); img.addEventListener('error', update, {once:true}); }
+  });
+  if (images.length) new PhotoSwipeLightbox({ gallery: root, children: 'a.image-link', pswpModule: () => import('{{ "vendor/photoswipe/photoswipe.esm.min.js" | relURL }}'), showHideAnimationType: 'fade', bgOpacity: 0.94 }).init();
+}
+</script>

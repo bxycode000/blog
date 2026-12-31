@@ -1,0 +1,30 @@
+{{- $isPost := and .IsPage (eq .Type "post") -}}
+<aside class="fata-tools" aria-label="阅读仪器">
+  <section class="fata-now">
+    <p class="fata-eyebrow">AT THIS MOMENT</p>
+    <div class="fata-now__time" data-local-time>--:--</div>
+    <p class="fata-now__date" data-local-date>此刻 · 夜馆</p>
+    <p class="fata-now__note"><span class="fata-status-dot" aria-hidden="true"></span><span data-theme-label>夜馆已点灯</span></p>
+  </section>
+  {{- if $isPost }}
+    <div class="fata-tools__reading">
+      {{ partial "reading-rail.html" . }}
+      <section class="fata-bookmark" data-bookmark-panel hidden>
+        <p class="fata-eyebrow">AN UNFINISHED CHAPTER</p>
+        <p data-bookmark-title>在这里留下了一枚书签。</p>
+        <a href="#" class="fata-text-link" data-bookmark-continue>继续阅读 <span aria-hidden="true">→</span></a>
+        <button type="button" class="fata-clear" data-bookmark-clear>清除阅读位置</button>
+      </section>
+    </div>
+  {{- else }}
+    <section class="fata-bookmark" data-bookmark-panel hidden>
+      <p class="fata-eyebrow">AN UNFINISHED CHAPTER</p>
+      <h2>未读完的手稿</h2>
+      <a href="#" data-bookmark-title></a>
+      <p data-bookmark-detail></p>
+      <a href="#" class="fata-text-link" data-bookmark-continue>回到那一页 <span aria-hidden="true">→</span></a>
+      <button type="button" class="fata-clear" data-bookmark-clear>清除这枚书签</button>
+    </section>
+  {{- end }}
+  <p class="fata-local-note">时间取自本机。书签仅保存在此浏览器，不上传，不跟踪。</p>
+</aside>

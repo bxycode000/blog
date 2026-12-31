@@ -1,0 +1,5 @@
+{{ define "main" }}
+<header class="fata-page-heading"><p class="fata-eyebrow">A CHAPTER OF THE HOUSE</p><h1>{{ .Title }}</h1>{{ with .Description }}<p>{{ . }}</p>{{ end }}<div class="fata-page-heading__meta"><span>{{ len .Pages }} 篇手稿</span><span>按时间倒序</span></div></header>
+<div class="fata-taxonomy-list">{{ range .Pages.ByDate.Reverse }}<article><div><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>{{ .ReadingTime }} 分钟</span></div><h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p>{{ .Description | default (.Summary | plainify | truncate 120) }}</p></article>{{ else }}<p class="fata-empty">这一章节还未写下手稿。</p>{{ end }}</div>
+{{ partial "footer.html" . }}
+{{ end }}

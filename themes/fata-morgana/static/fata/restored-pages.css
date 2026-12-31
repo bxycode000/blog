@@ -1,0 +1,45 @@
+/* Fata-owned isolation for the complete Stack 物语 and friends page components.
+   These pages retain Stack's 1rem = 10px convention without changing other Fata pages. */
+html:has(body.wuyu-page),html:has(body.friends-page){font-size:62.5%}
+body.wuyu-page,body.friends-page{
+  --body-background:#f7f3ea;--card-background:#fffdf8;--card-background-selected:#f1e9da;
+  --body-text-color:#5f574b;--accent-color:#8a5a2b;--accent-color-darker:#6f4520;--accent-color-text:#fffdf8;
+  --card-text-color-main:#241f18;--card-text-color-secondary:#5f574b;--card-text-color-tertiary:#8a8073;
+  --card-separator-color:rgba(231,222,205,.9);--card-border-radius:12px;--tag-border-radius:999px;
+  --serif-font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,"SimSun",serif;
+}
+:root[data-theme="night"] body.wuyu-page,:root[data-theme="night"] body.friends-page{
+  --body-background:#16140f;--card-background:#1f1c16;--card-background-selected:#2a251d;
+  --body-text-color:#c2b7a5;--accent-color:#d9ae79;--accent-color-darker:#e7c596;--accent-color-text:#16140f;
+  --card-text-color-main:#f0e8d8;--card-text-color-secondary:#c2b7a5;--card-text-color-tertiary:#8f8676;
+  --card-separator-color:rgba(51,46,37,.9);
+}
+body.wuyu-page,body.friends-page{background:var(--body-background);color:var(--body-text-color)}
+body.wuyu-page .fata-main,body.friends-page .fata-main{padding-top:5.4rem;font-size:1.6rem}
+body.wuyu-page .fata-instruments,body.friends-page .fata-instruments{font-size:1.4rem}
+body.wuyu-page .fata-instruments .fata-theme-toggle,body.friends-page .fata-instruments .fata-theme-toggle{font-size:12px}
+body.wuyu-page .fata-instruments .fata-now__time,body.friends-page .fata-instruments .fata-now__time{font-size:30px}
+body.wuyu-page .fata-instruments .fata-now__date,body.friends-page .fata-instruments .fata-now__date{font-size:11px}
+body.wuyu-page .fata-footer,body.friends-page .fata-footer{margin-top:50px}
+body.wuyu-page .fata-footer p,body.friends-page .fata-footer p{font-size:12px}
+body.wuyu-page .fata-footer>div,body.friends-page .fata-footer>div{font-size:9px}
+body.wuyu-page .fata-footer small,body.friends-page .fata-footer small{font-size:8px}
+body.wuyu-page .wuyu-wrap,body.friends-page .friends-wrap{margin:0 auto}
+@media(min-width:1440px){
+  body.wuyu-page .fata-shell,body.friends-page .fata-shell{grid-template-columns:190px minmax(0,1fr) 220px;gap:40px;width:calc(100% - 80px)}
+}
+@media(max-width:1023px){
+  body.wuyu-page .fata-main,body.friends-page .fata-main{padding-top:4rem}
+  body.wuyu-page .fata-instruments,body.friends-page .fata-instruments{font-size:12px}
+}
+@media(max-width:767px){
+  body.wuyu-page .fata-main,body.friends-page .fata-main{padding-top:3rem}
+  body.wuyu-page .fata-mobile-head,body.friends-page .fata-mobile-head{font-size:16px}
+  body.wuyu-page .fata-mobile-brand,body.friends-page .fata-mobile-brand{font-size:20px}
+  body.wuyu-page .fata-mobile-brand small,body.friends-page .fata-mobile-brand small{font-size:10px}
+  body.wuyu-page .fata-icon-button,body.friends-page .fata-icon-button{font-size:11px}
+  body.wuyu-page .fata-instruments .fata-now__time,body.friends-page .fata-instruments .fata-now__time{font-size:26px}
+  body.wuyu-page .fata-instruments .fata-local-note,body.friends-page .fata-instruments .fata-local-note{font-size:10px}
+  body.wuyu-page .fata-footer p,body.friends-page .fata-footer p{font-size:11px}
+  body.wuyu-page .fata-footer>div,body.friends-page .fata-footer>div{font-size:8px}
+}

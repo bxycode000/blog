@@ -1,0 +1,35 @@
+/* Fata Morgana design tokens. System serif stack only; no font downloads. */
+:root {
+  color-scheme: dark;
+  --bg: #151512;
+  --surface: #1D1B17;
+  --text: #E7DDC8;
+  --muted: #B3A894;
+  --gold: #A58B55;
+  --red: #B96066; /* accessible thin-line variant of the source #7B2932 */
+  --red-source: #7B2932;
+  --cyan: #819F9D;
+  --line: rgba(165,139,85,.27);
+  --line-soft: rgba(165,139,85,.12);
+  --shadow: rgba(0,0,0,.3);
+  --paper-fiber: rgba(231,221,200,.028);
+  --serif: Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif;
+  --sans: "Segoe UI", "Microsoft YaHei", sans-serif;
+  --mono: Consolas, "SFMono-Regular", monospace;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --content: 45.5rem;
+}
+html[data-theme="morning"] {
+  color-scheme: light;
+  --bg: #F1EBDD;
+  --surface: #FBF7ED;
+  --text: #28251F;
+  --muted: #6C6357;
+  --gold: #80652F;
+  --red: #812F35;
+  --cyan: #3E6563;
+  --line: rgba(128,101,47,.30);
+  --line-soft: rgba(128,101,47,.14);
+  --shadow: rgba(74,57,31,.10);
+  --paper-fiber: rgba(84,63,28,.035);
+}

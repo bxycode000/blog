@@ -1,0 +1,16 @@
+[[social]]
+  identifier = "github"
+  name = "GitHub"
+  url = "https://github.com/bxycode000"
+  weight = 1
+  [social.params]
+    icon = "brand-github"
+    newTab = true
+
+[[social]]
+  identifier = "cv"
+  name = "CV"
+  url = "/portfolio/"
+  weight = 2
+  [social.params]
+    icon = "cv"

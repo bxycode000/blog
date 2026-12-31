@@ -1,0 +1,12 @@
+{{- /* Fata icons are emitted by baseof.html. Keep Stack's original metadata untouched. */ -}}
+
+{{- with resources.Get "js/split-text.js" }}
+{{- $splitScript := . | minify | fingerprint "sha256" }}
+<script src="{{ $splitScript.RelPermalink }}" integrity="{{ $splitScript.Data.Integrity }}" defer></script>
+{{- end }}
+
+{{- with resources.Get "js/reading-rail.js" }}
+{{- $railScript := . | minify | fingerprint "sha256" }}
+<script src="{{ $railScript.RelPermalink }}" integrity="{{ $railScript.Data.Integrity }}" defer></script>
+{{- end }}
+

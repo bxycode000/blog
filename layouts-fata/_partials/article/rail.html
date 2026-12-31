@@ -1,0 +1,49 @@
+﻿{{- /* 右侧阅读进度栏：TOC + 块字符进度 + 回到顶部（≥1280px 显示；窄屏由顶部细条承担进度） */ -}}
+{{- $headings := slice -}}
+{{- range .Fragments.Headings -}}
+    {{- if eq .Level 0 -}}
+        {{- range .Headings -}}
+            {{- if eq .Level 2 -}}
+                {{- $headings = $headings | append . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else if eq .Level 2 -}}
+        {{- $headings = $headings | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- $total := len $headings -}}
+
+<div class="reading-topbar" aria-hidden="true"><span class="reading-topbar-fill" data-rail-topbar></span></div>
+
+<aside class="article-rail" aria-label="阅读导航">
+    <div class="rail-title">
+        <a href="#">{{ .Title }}</a>
+    </div>
+
+    {{- if gt $total 0 }}
+    <div class="rail-label">目录</div>
+    <nav class="rail-tree" aria-label="文章目录">
+        {{- range $i, $h := $headings -}}
+            {{- $last := eq (add $i 1) $total -}}
+            <a class="rail-link rail-link--h2" href="#{{ $h.ID }}" data-group="{{ $i }}" title="{{ $h.Title | plainify }}"><span class="rail-br" aria-hidden="true">{{ if $last }}└{{ else }}├{{ end }}</span><span class="rail-text">{{ $h.Title | safeHTML }}</span></a>
+            {{- range $c := $h.Headings -}}
+                {{- if eq $c.Level 3 -}}
+                <a class="rail-link rail-link--h3" href="#{{ $c.ID }}" data-group="{{ $i }}" title="{{ $c.Title | plainify }}"><span class="rail-br" aria-hidden="true">·</span><span class="rail-text">{{ $c.Title | safeHTML }}</span></a>
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    </nav>
+    {{- end }}
+
+    <div class="rail-label rail-label--prog">阅读进度</div>
+    <div class="rail-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="文章阅读进度">
+        <span class="rail-bar" aria-hidden="true"><b data-rail-fill></b><span data-rail-rest>{{- range seq 28 }}░{{ end -}}</span></span>
+        <span class="rail-meta"><span class="rail-pct" data-rail-pct>00%</span><span class="rail-time">{{ .ReadingTime }} 分钟</span></span>
+    </div>
+
+    <a class="rail-top" href="#"><span class="rail-br" aria-hidden="true">↑</span>回到顶部</a>
+</aside>
+
+
+
+

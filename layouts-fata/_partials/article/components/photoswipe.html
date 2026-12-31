@@ -1,0 +1,33 @@
+{{- $opts := dict "minify" hugo.IsProduction "format" "esm" -}}
+{{- $galleryScript := resources.Get "ts/gallery.ts" | js.Build $opts -}}
+
+{{/* PhotoSwipe 5.4.4：站内 assets/vendor/photoswipe，来源及许可见该目录 README.md。 */}}
+{{ $style := resources.Get "vendor/photoswipe/photoswipe.css" | minify | fingerprint "sha256" }}
+{{ $core := resources.Get "vendor/photoswipe/photoswipe.esm.min.js" | fingerprint "sha256" }}
+{{ $lightbox := resources.Get "vendor/photoswipe/photoswipe-lightbox.esm.min.js" | fingerprint "sha256" }}
+
+<script type="module">
+    import gallery from '{{ $galleryScript.RelPermalink }}';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("{{ $lightbox.RelPermalink | safeJS }}")).default;
+        const styleHref = "{{ $style.RelPermalink | safeJS }}";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("{{ $core.RelPermalink | safeJS }}")
+        });
+        lightbox.init();
+    }
+</script>

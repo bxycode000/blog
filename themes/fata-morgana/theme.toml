@@ -1,0 +1,5 @@
+name = "Fata Morgana / 记忆之馆"
+description = "An original, reversible local Hugo theme inspired by doors, memory and absolution. No copyrighted artwork."
+license = "MIT for original theme code; site content retains its existing license"
+licenselink = "https://opensource.org/licenses/MIT"
+min_version = "0.157.0"

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16140f" media="(prefers-color-scheme: dark)">
+<title>{{ .Title }} · {{ .Site.Title }}</title>
+<meta name="description" content="{{ .Description | default .Title }}">
+<link rel="icon" href="{{ "favicon.ico" | relURL }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{ partial "head/opengraph/include.html" . }}
+{{- if not .Params.image }}
+<meta property="og:image" content="{{ "images/og-cover.png" | absURL }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ .Site.Title }} · 跨境电商、自动化与阅读记录">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ "images/og-cover.png" | absURL }}">
+{{- end }}
+{{- $data := dict -}}
+{{- with .Resources.Get "books.json" -}}
+  {{- with try (transform.Unmarshal .) -}}
+    {{- if not .Err -}}{{- $data = .Value -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $books := $data.books | default slice -}}
+{{- $stats := $data.stats | default dict -}}
+{{- $abandonDays := 180 -}}
+{{- $cutoffTs := (now.AddDate 0 0 (sub 0 $abandonDays)).Unix -}}
+{{- $want := slice -}}
+{{- $reading := slice -}}
+{{- $finished := slice -}}
+{{- $planned := slice -}}
+{{- $history := slice -}}
+{{- $yearSet := dict -}}
+{{- $shelfKeys := dict -}}
+{{- range $books -}}
+  {{- $shelfKeys = merge $shelfKeys (dict (printf "%s|%s" (.title | default "") (.author | default "")) true) -}}
+{{- end -}}
+{{- range $books -}}
+  {{- $b := . -}}
+  {{- $status := $b.status | default "want" -}}
+  {{- $lastTs := 0 -}}
+  {{- with $b.lastReadDate -}}{{- $lastTs = (time.AsTime .).Unix -}}{{- end -}}
+  {{- if eq $lastTs 0 -}}{{- $lastTs = int ($b.updatedAt | default 0) -}}{{- end -}}
+  {{- $s4 := $status -}}
+  {{- if and (eq $status "reading") (lt $lastTs $cutoffTs) -}}{{- $s4 = "planned" -}}{{- end -}}
+  {{- $year := 0 -}}
+  {{- if eq $status "finished" -}}
+    {{- with $b.finishDate -}}{{- $year = (time.AsTime .).Year -}}{{- else -}}{{- with $b.lastReadDate -}}{{- $year = (time.AsTime .).Year -}}{{- end -}}{{- end -}}
+  {{- else if eq $status "want" -}}
+    {{- $year = (time.AsTime (int ($b.updatedAt | default 0))).Year -}}
+  {{- else -}}
+    {{- with $b.lastReadDate -}}{{- $year = (time.AsTime .).Year -}}{{- end -}}
+  {{- end -}}
+  {{- $sortTs := $lastTs -}}
+  {{- if eq $status "finished" -}}
+    {{- with $b.finishDate -}}{{- $sortTs = (time.AsTime .).Unix -}}{{- end -}}
+  {{- end -}}
+  {{- $stale := 0 -}}
+  {{- if eq $s4 "planned" -}}{{- $stale = int (div (sub now.Unix $lastTs) 86400) -}}{{- end -}}
+  {{- $item := dict "b" $b "status" $s4 "year" $year "sortTs" $sortTs "stale" $stale "src" "shelf" -}}
+  {{- if eq $s4 "want" -}}{{- $want = $want | append $item -}}
+  {{- else if eq $s4 "reading" -}}{{- $reading = $reading | append $item -}}
+  {{- else if eq $s4 "finished" -}}{{- $finished = $finished | append $item -}}
+  {{- else -}}{{- $planned = $planned | append $item -}}
+  {{- end -}}
+  {{- if gt $year 0 -}}{{- $yearSet = merge $yearSet (dict (string $year) true) -}}{{- end -}}
+{{- end -}}
+{{- range hugo.Data.history.books | default slice -}}
+  {{- $b := . -}}
+  {{- $key := printf "%s|%s" ($b.title | default "") ($b.author | default "") -}}
+  {{- if index $shelfKeys $key -}}{{- continue -}}{{- end -}}
+  {{- $year := 0 -}}
+  {{- $sortTs := 0 -}}
+  {{- if eq $b.status "finished" -}}
+    {{- with $b.finishDate -}}{{- $year = (time.AsTime .).Year -}}{{- $sortTs = (time.AsTime .).Unix -}}{{- else -}}{{- with $b.lastReadDate -}}{{- $year = (time.AsTime .).Year -}}{{- $sortTs = (time.AsTime .).Unix -}}{{- end -}}{{- end -}}
+  {{- else -}}
+    {{- with $b.lastReadDate -}}{{- $year = (time.AsTime .).Year -}}{{- $sortTs = (time.AsTime .).Unix -}}{{- end -}}
+  {{- end -}}
+  {{- $item := dict "b" $b "status" $b.status "year" $year "sortTs" $sortTs "stale" 0 "src" "history" -}}
+  {{- if eq $b.status "finished" -}}{{- $finished = $finished | append $item -}}
+  {{- else -}}{{- $history = $history | append $item -}}
+  {{- end -}}
+  {{- if gt $year 0 -}}{{- $yearSet = merge $yearSet (dict (string $year) true) -}}{{- end -}}
+{{- end -}}
+{{- $want = sort $want "sortTs" "desc" -}}
+{{- $reading = sort $reading "sortTs" "desc" -}}
+{{- $finished = sort $finished "sortTs" "desc" -}}
+{{- $planned = sort $planned "sortTs" "desc" -}}
+{{- $history = sort $history "sortTs" "desc" -}}
+{{- $years := slice -}}
+{{- range $y, $_ := $yearSet -}}{{- $years = $years | append (int $y) -}}{{- end -}}
+{{- $years = sort $years -}}
+{{- $years = collections.Reverse $years -}}
+{{- $total := add (len $books) (len $history) -}}
+{{- $cats := slice
+  (dict "key" "reading" "label" "在读" "hint" "按最近阅读排序" "list" $reading)
+  (dict "key" "finished" "label" "已读" "hint" "按读完时间排序" "list" $finished)
+  (dict "key" "want" "label" "想读" "hint" "按收藏时间排序" "list" $want)
+  (dict "key" "planned" "label" "准备读" "hint" (printf "在读但超过 %d 天未读，按最后阅读排序" $abandonDays) "list" $planned)
+  (dict "key" "history" "label" "历史阅读" "hint" "已移出书架的阅读记录，按最后阅读排序" "list" $history)
+-}}
+<style>
+{{ partial "reading/styles.html" . | safeCSS }}
+</style>
+<script>
+(function () {
+  var KEY = 'StackColorScheme';
+  var root = document.documentElement;
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function resolve() {
+    if (stored === 'dark' || stored === 'light') return stored;
+    return mq.matches ? 'dark' : 'light';
+  }
+  function apply(scheme) {
+    root.dataset.scheme = scheme;
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    var dark = scheme === 'dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? '切换到浅色' : '切换到深色');
+  }
+  apply(resolve());
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var next = root.dataset.scheme === 'dark' ? 'light' : 'dark';
+      stored = next;
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+      apply(next);
+    });
+  });
+
+  mq.addEventListener('change', function () {
+    if (stored !== 'dark' && stored !== 'light') apply(resolve());
+  });
+})();
+</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="site-head-inner">
+    <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="{{ .Site.Home.RelPermalink }}">主页</a>
+      <a href="{{ "about/" | relURL }}">关于</a>
+      <a href="{{ "archives/" | relURL }}">博文</a>
+      <a href="{{ "reading/" | relURL }}" aria-current="page">阅读</a>
+      <a href="{{ "friends/" | relURL }}">链接</a>
+      <a href="{{ "search/" | relURL }}">搜索</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="切换到深色">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M3 12h1M20 12h1M12 3v1M12 20v1M5.6 5.6l.7.7M17.7 17.7l.7.7M18.4 5.6l-.7.7M6.3 17.7l-.7.7"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A7.5 7.5 0 1 1 10.5 4a6 6 0 0 0 9.5 9.5z"/></svg>
+    </button>
+  </div>
+</header>
+<div class="wrap">
+<header class="hero">
+  <h1>我的阅读记录</h1>
+  <p class="sub">微信读书 · 书架 {{ len $books }} 本 + 历史 {{ len $history }} 本</p>
+  {{- $meta := slice -}}
+  {{- with $stats.readDays }}{{ $meta = $meta | append (printf "<span>阅读 %v 天</span>" .) }}{{ end -}}
+  {{- with $stats.totalReadTimeText }}{{ $meta = $meta | append (printf "<span>累计 %v</span>" .) }}{{ end -}}
+  {{- with $data.generatedAt }}{{ $meta = $meta | append (printf "<span>同步于 %s</span>" ((time.AsTime .).Format "2006-01-02 15:04")) }}{{ end -}}
+  {{- with $meta }}
+  <p class="meta">{{ delimit . "<span class=\"dot\">·</span>" | safeHTML }}</p>
+  {{- end }}
+  <div class="rule" aria-hidden="true"></div>
+</header>
+
+{{- if and (not $books) (not $history) }}
+<div class="empty">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  <b>阅读数据尚未同步</b>
+  <p>运行 <code>py scripts/weread/sync.py</code> 生成数据后再发布。</p>
+</div>
+{{- else }}
+
+<section class="stats" aria-label="分类概览">
+  {{- range $cats }}
+  <button type="button" class="stat" data-goto="{{ .key }}" aria-pressed="false" aria-label="查看{{ .label }}，共 {{ len .list }} 本">
+    <b>{{ len .list }}</b><span>{{ .label }}</span>
+  </button>
+  {{- end }}
+</section>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="tabs" role="tablist" aria-label="阅读状态分类">
+      {{- range $cats }}
+      <button type="button" class="tab" role="tab" data-tab="{{ .key }}" id="tab-{{ .key }}" aria-controls="panel-{{ .key }}" aria-selected="{{ if eq .key "reading" }}true{{ else }}false{{ end }}" tabindex="{{ if eq .key "reading" }}0{{ else }}-1{{ end }}">
+        <span class="dot" aria-hidden="true"></span>{{ .label }}<span class="n">{{ len .list }}</span>
+      </button>
+      {{- end }}
+    </div>
+    <div class="filters">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input type="search" id="q" placeholder="搜索书名或作者…" aria-label="搜索书名或作者" autocomplete="off">
+      </label>
+      <select class="year" id="year" aria-label="按年份筛选">
+        <option value="">全部年份</option>
+        {{- range $years }}<option value="{{ . }}">{{ . }} 年</option>{{ end }}
+      </select>
+      <select class="year" id="sort" aria-label="排序方式">
+        <option value="default">默认排序</option>
+        <option value="time">按时间</option>
+        <option value="title">按书名</option>
+        <option value="progress">按进度</option>
+      </select>
+      <button type="button" class="btn" id="dir" hidden aria-label="切换排序方向">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="transition:transform .18s ease"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        <span>方向</span>
+      </button>
+      <button type="button" class="btn" id="reset" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        重置
+      </button>
+    </div>
+  </div>
+</div>
+
+<noscript><p class="noscript">当前显示「在读」分类；启用 JavaScript 后可切换分类、按年份筛选与搜索。</p></noscript>
+
+<div class="result-bar">
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="chips" id="chips"></div>
+</div>
+
+<main>
+{{- range $cats }}
+  {{- $cat := . }}
+  <section class="panel" id="panel-{{ $cat.key }}" role="tabpanel" aria-labelledby="tab-{{ $cat.key }}" data-panel="{{ $cat.key }}" data-label="{{ $cat.label }}" {{ if ne $cat.key "reading" }}hidden{{ end }}>
+    <div class="panel-head">
+      <h2>{{ $cat.label }}</h2>
+      <small>{{ len $cat.list }} 本 · {{ $cat.hint }}</small>
+    </div>
+    <div class="cards">
+    {{- range $item := $cat.list }}
+      {{- $b := $item.b }}
+      <article class="card" data-status="{{ $cat.key }}" data-year="{{ $item.year }}" data-progress="{{ $b.progress }}" data-ts="{{ $item.sortTs }}" data-title="{{ $b.title }}" data-author="{{ $b.author }}">
+        <figure class="cover{{ if not $b.cover }} noimg{{ end }}" data-initial="{{ substr $b.title 0 1 }}">
+          {{- with $b.cover }}
+          <img src="{{ . }}" alt="《{{ $b.title }}》封面" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.closest('.cover').classList.add('noimg');this.remove()">
+          {{- end }}
+        </figure>
+        <div class="body">
+          <h3 class="title">
+            {{- if $b.link }}<a href="{{ $b.link }}" target="_blank" rel="noopener">{{ $b.title }}</a>{{ else }}{{ $b.title }}{{ end -}}
+          </h3>
+          <p class="meta">
+            <span class="author">{{ with $b.author }}{{ . }}{{ else }}佚名{{ end }}</span>
+            <span class="badge {{ $cat.key }}">{{ $cat.label }}</span>
+          </p>
+
+          {{- if or (eq $cat.key "reading") (eq $cat.key "planned") }}
+          <div class="prog"><div class="track"><span class="fill" style="width:{{ $b.progress }}%"></span></div><span class="pct">{{ $b.progress }}%</span></div>
+          {{- else if and (eq $cat.key "history") (gt $b.progress 0) }}
+          <div class="prog"><div class="track"><span class="fill" style="width:{{ $b.progress }}%"></span></div><span class="pct">{{ $b.progress }}%</span></div>
+          {{- end }}
+
+          <p class="dates">
+            {{- if eq $cat.key "finished" }}
+              {{- with $b.finishDate }}<span>读完于 <time datetime="{{ . }}">{{ . }}</time></span>{{ else }}<span>已标记读完</span>{{ end }}
+            {{- else if eq $cat.key "reading" }}
+              {{- with $b.startDate }}<span>开始于 <time datetime="{{ . }}">{{ . }}</time></span><span class="sep">·</span>{{ end }}
+              {{- with $b.lastReadDate }}<span>最近阅读 <time datetime="{{ . }}">{{ . }}</time></span>{{ end }}
+            {{- else if eq $cat.key "planned" }}
+              {{- with $b.lastReadDate }}<span>最后阅读 <time datetime="{{ . }}">{{ . }}</time></span><span class="sep">·</span>{{ end }}
+              <span>已停滞 {{ $item.stale }} 天</span>
+            {{- else if eq $cat.key "history" }}
+              {{- with $b.lastReadDate }}<span>最后阅读 <time datetime="{{ . }}">{{ . }}</time></span><span class="sep">·</span>{{ end }}<span>已移出书架</span>
+            {{- else }}
+              <span>尚未开始</span>
+            {{- end }}
+          </p>
+
+          {{- with $b.review }}
+          <p class="review">{{ . }}</p>
+          {{- end }}
+
+          {{- $notes := $b.notes }}
+          {{- if and $notes (or $notes.thoughts $notes.highlights) }}
+          <p class="notes">笔记 {{ add $notes.thoughts $notes.highlights }} 条{{ if $notes.highlights }} · 划线 {{ $notes.highlights }}{{ end }}</p>
+          {{- end }}
+        </div>
+      </article>
+    {{- end }}
+    </div>
+    <button type="button" class="more" hidden>显示更多</button>
+  </section>
+{{- end }}
+</main>
+
+<div class="empty" id="empty" hidden role="status">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7"/></svg>
+  <b>没有符合条件的书</b>
+  <p id="empty-desc"></p>
+  <div class="empty-actions">
+    <button type="button" class="btn" id="empty-year" hidden>清除年份筛选</button>
+    <button type="button" class="btn primary" id="empty-reset">重置全部筛选</button>
+  </div>
+</div>
+
+<footer class="foot">
+  <p>分类口径：已读 = 完成标记或进度 100%；准备读 = 在读但超过 {{ $abandonDays }} 天无阅读记录；历史阅读 = 已移出书架的记录（其中可确认读完的已并入「已读」）。</p>
+  <p>数据同步：<code>py scripts/weread/sync.py</code> · 封面来自微信读书 CDN · 进度为最近一次同步值</p>
+</footer>
+{{- end }}
+</div>
+
+<footer class="site-foot">
+  <div class="site-foot-inner">
+    <div class="site-foot-brand">
+      <b>{{ .Site.Title }}</b>
+      <p>{{ .Site.Params.sidebar.subtitle }}</p>
+    </div>
+    <nav class="site-foot-links" aria-label="页脚导航">
+      <a href="{{ .Site.Home.RelPermalink }}">主页</a>
+      <a href="{{ "archives/" | relURL }}">博文</a>
+      <a href="{{ "reading/" | relURL }}">阅读</a>
+      <a href="{{ "friends/" | relURL }}">链接</a>
+      <a href="{{ "about/" | relURL }}">关于</a>
+      <a href="{{ "search/" | relURL }}">搜索</a>
+      <a href="{{ "index.xml" | relURL }}">RSS</a>
+    </nav>
+    {{ partial "footer/stats" . }}
+    <div class="site-foot-bottom">
+      <span>&copy; {{ $since := .Site.Params.footer.since }}{{ if and $since (ne (int $since) (int (now.Format "2006"))) }}{{ $since }}–{{ end }}{{ now.Format "2006" }} {{ .Site.Title }}</span>
+      <span>使用 Hugo 构建 · 主题 Stack</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var PAGE = 60;
+  var DEFAULT_STATUS = 'reading';
+  var STATUSES = ['reading', 'finished', 'want', 'planned', 'history'];
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var panels = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'), function (p) {
+    panels[p.dataset.panel] = p;
+  });
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]'));
+  var stats = Array.prototype.slice.call(document.querySelectorAll('[data-goto]'));
+  var yearSel = document.getElementById('year');
+  var sortSel = document.getElementById('sort');
+  var dirBtn = document.getElementById('dir');
+  var search = document.getElementById('q');
+  var resetBtn = document.getElementById('reset');
+  var countEl = document.getElementById('count');
+  var chipsEl = document.getElementById('chips');
+  var emptyEl = document.getElementById('empty');
+  var emptyDesc = document.getElementById('empty-desc');
+  var emptyReset = document.getElementById('empty-reset');
+  var emptyYear = document.getElementById('empty-year');
+
+  if (!panels[DEFAULT_STATUS]) return;
+
+  var SORT_FIELDS = ['time', 'title', 'progress'];
+  var DEFAULT_DIR = { time: 'desc', title: 'asc', progress: 'desc' };
+  var DIR_LABEL = {
+    time: { desc: '新→旧', asc: '旧→新' },
+    title: { asc: 'A→Z', desc: 'Z→A' },
+    progress: { desc: '高→低', asc: '低→高' }
+  };
+
+  var state = { status: DEFAULT_STATUS, year: '', q: '', sort: 'default', dir: 'desc', shown: {} };
+  STATUSES.forEach(function (s) { state.shown[s] = PAGE; });
+
+  function cardsOf(status) {
+    return Array.prototype.slice.call(panels[status].querySelectorAll('.card'));
+  }
+
+  var origOrder = {};
+  STATUSES.forEach(function (s) { if (panels[s]) origOrder[s] = cardsOf(s); });
+
+  function sortedCards(status) {
+    var list = origOrder[status].slice();
+    var f = state.sort;
+    if (f === 'default') return list;
+    var dir = state.dir === 'asc' ? 1 : -1;
+    var order = origOrder[status];
+    list.sort(function (a, b) {
+      var r;
+      if (f === 'time') {
+        r = ((+a.dataset.ts || 0) - (+b.dataset.ts || 0)) * dir;
+      } else if (f === 'title') {
+        r = String(a.dataset.title).localeCompare(String(b.dataset.title), 'zh-Hans-CN') * dir;
+      } else {
+        // 按进度：未设置进度(0)的书籍固定沉底，不随方向翻转
+        var pa = +a.dataset.progress || 0;
+        var pb = +b.dataset.progress || 0;
+        if (!pa && !pb) r = 0;
+        else if (!pa) r = 1;
+        else if (!pb) r = -1;
+        else r = (pa - pb) * dir;
+      }
+      if (!r) r = order.indexOf(a) - order.indexOf(b);
+      return r;
+    });
+    return list;
+  }
+
+  function reorderDom() {
+    STATUSES.forEach(function (s) {
+      if (!panels[s]) return;
+      var grid = panels[s].querySelector('.cards');
+      sortedCards(s).forEach(function (c) { grid.appendChild(c); });
+    });
+  }
+
+  function updateDirBtn() {
+    if (!dirBtn) return;
+    var on = state.sort !== 'default';
+    dirBtn.hidden = !on;
+    if (!on) return;
+    var label = DIR_LABEL[state.sort][state.dir];
+    var span = dirBtn.querySelector('span');
+    if (span) span.textContent = label;
+    dirBtn.setAttribute('aria-label', '切换排序方向，当前：' + label);
+    var svg = dirBtn.querySelector('svg');
+    if (svg) svg.style.transform = state.dir === 'asc' ? 'rotate(180deg)' : '';
+  }
+
+  function readUrl() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
+    if (!params) return;
+    var s = params.get('status');
+    if (STATUSES.indexOf(s) !== -1) state.status = s;
+    var y = params.get('year') || '';
+    if (y && yearSel && yearSel.querySelector('option[value="' + y + '"]')) state.year = y;
+    var so = params.get('sort');
+    if (SORT_FIELDS.indexOf(so) !== -1) {
+      state.sort = so;
+      state.dir = DEFAULT_DIR[so];
+    }
+    var di = params.get('dir');
+    if (state.sort !== 'default' && (di === 'asc' || di === 'desc')) state.dir = di;
+  }
+
+  function writeUrl() {
+    var params = new URLSearchParams();
+    if (state.status !== DEFAULT_STATUS) params.set('status', state.status);
+    if (state.year) params.set('year', state.year);
+    if (state.sort !== 'default') {
+      params.set('sort', state.sort);
+      if (state.dir !== DEFAULT_DIR[state.sort]) params.set('dir', state.dir);
+    }
+    var qs = params.toString();
+    try {
+      history.replaceState(null, '', qs ? location.pathname + '?' + qs : location.pathname);
+    } catch (e) { /* file:// 等环境忽略 */ }
+  }
+
+  function makeChip(label, onRemove, aria) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.setAttribute('aria-label', aria);
+    b.appendChild(document.createTextNode(label));
+    var x = document.createElement('i');
+    x.setAttribute('aria-hidden', 'true');
+    x.textContent = '×';
+    b.appendChild(x);
+    b.addEventListener('click', onRemove);
+    return b;
+  }
+
+  function renderChips() {
+    if (!chipsEl) return;
+    chipsEl.innerHTML = '';
+    if (state.year) {
+      chipsEl.appendChild(makeChip(state.year + ' 年', function () {
+        state.year = '';
+        if (yearSel) yearSel.value = '';
+        state.shown[state.status] = PAGE;
+        writeUrl();
+        apply(true);
+      }, '移除年份筛选：' + state.year + ' 年'));
+    }
+    var kw = state.q.trim();
+    if (kw) {
+      chipsEl.appendChild(makeChip('“' + kw + '”', function () {
+        state.q = '';
+        if (search) search.value = '';
+        state.shown[state.status] = PAGE;
+        apply(true);
+      }, '移除搜索关键词：' + kw));
+    }
+  }
+
+  function updateEmpty(matched, total) {
+    if (!emptyEl) return;
+    var label = (panels[state.status] && panels[state.status].dataset.label) || '';
+    var conds = [];
+    if (state.year) conds.push(state.year + ' 年');
+    if (state.q.trim()) conds.push('包含“' + state.q.trim() + '”');
+    emptyDesc.textContent = conds.length
+      ? '在「' + label + '」中，没有找到同时满足「' + conds.join('、') + '」的书。可以换个年份，或重置筛选查看全部。'
+      : '「' + label + '」中暂时没有书。';
+    emptyYear.hidden = !state.year;
+    emptyEl.hidden = matched !== 0;
+  }
+
+  function apply(animate) {
+    var kw = state.q.trim().toLowerCase();
+    var total = 0;
+    var matched = 0;
+    var limit = state.shown[state.status];
+
+    STATUSES.forEach(function (s) {
+      if (!panels[s]) return;
+      if (s !== state.status) panels[s].hidden = true;
+    });
+
+    var panel = panels[state.status];
+    var list = cardsOf(state.status);
+    total = list.length;
+
+    list.forEach(function (card) {
+      var okYear = !state.year || card.dataset.year === state.year;
+      var okKw = !kw || (card.dataset.title + ' ' + card.dataset.author).toLowerCase().indexOf(kw) !== -1;
+      var ok = okYear && okKw;
+      if (ok) matched++;
+      card.hidden = !(ok && matched <= limit);
+    });
+
+    panel.hidden = matched === 0;
+
+    var more = panel.querySelector('.more');
+    if (more) {
+      more.hidden = matched <= limit;
+      more.textContent = '显示更多（还有 ' + Math.max(0, matched - limit) + ' 本）';
+    }
+
+    var shown = Math.min(matched, limit);
+    countEl.textContent = (matched === total ? '共 ' + total + ' 本' : '筛选出 ' + matched + ' 本 / 共 ' + total + ' 本') + ' · 已显示 ' + shown + ' 本';
+
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === state.status;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    stats.forEach(function (s) {
+      s.setAttribute('aria-pressed', s.dataset.goto === state.status ? 'true' : 'false');
+    });
+    if (resetBtn) resetBtn.hidden = !(state.status !== DEFAULT_STATUS || state.year || state.q);
+
+    renderChips();
+    updateEmpty(matched, total);
+
+    if (animate && !reduceMotion) {
+      panel.classList.remove('is-enter');
+      void panel.offsetWidth;
+      panel.classList.add('is-enter');
+    }
+  }
+
+  function setStatus(status, animate) {
+    if (STATUSES.indexOf(status) === -1) return;
+    state.status = status;
+    writeUrl();
+    apply(animate !== false);
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { setStatus(tab.dataset.tab); });
+    tab.addEventListener('keydown', function (e) {
+      var next = -1;
+      if (e.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next === -1) return;
+      e.preventDefault();
+      tabs[next].focus();
+      setStatus(tabs[next].dataset.tab);
+    });
+  });
+
+  stats.forEach(function (s) {
+    s.addEventListener('click', function () { setStatus(s.dataset.goto); });
+  });
+
+  if (yearSel) {
+    yearSel.addEventListener('change', function () {
+      state.year = yearSel.value;
+      state.shown[state.status] = PAGE;
+      writeUrl();
+      apply(true);
+    });
+  }
+
+  if (sortSel) {
+    sortSel.addEventListener('change', function () {
+      state.sort = sortSel.value;
+      state.dir = state.sort === 'default' ? 'desc' : DEFAULT_DIR[state.sort];
+      state.shown[state.status] = PAGE;
+      updateDirBtn();
+      reorderDom();
+      writeUrl();
+      apply(true);
+    });
+  }
+
+  if (dirBtn) {
+    dirBtn.addEventListener('click', function () {
+      state.dir = state.dir === 'asc' ? 'desc' : 'asc';
+      updateDirBtn();
+      reorderDom();
+      writeUrl();
+      apply(true);
+    });
+  }
+
+  var timer = null;
+  if (search) {
+    search.addEventListener('input', function () {
+      clearTimeout(timer);
+      var value = search.value;
+      if (value.trim() !== state.q.trim()) countEl.textContent = '搜索中…';
+      timer = setTimeout(function () {
+        state.q = value;
+        state.shown[state.status] = PAGE;
+        apply(true);
+      }, 160);
+    });
+  }
+
+  function resetAll() {
+    state.status = DEFAULT_STATUS;
+    state.year = '';
+    state.q = '';
+    state.sort = 'default';
+    state.dir = 'desc';
+    if (yearSel) yearSel.value = '';
+    if (search) search.value = '';
+    if (sortSel) sortSel.value = 'default';
+    updateDirBtn();
+    reorderDom();
+    STATUSES.forEach(function (s) { state.shown[s] = PAGE; });
+    writeUrl();
+    apply(true);
+    var active = tabs.filter(function (t) { return t.dataset.tab === DEFAULT_STATUS; })[0];
+    if (active) active.focus();
+  }
+
+  if (resetBtn) resetBtn.addEventListener('click', resetAll);
+  if (emptyReset) emptyReset.addEventListener('click', resetAll);
+  if (emptyYear) emptyYear.addEventListener('click', function () {
+    state.year = '';
+    if (yearSel) yearSel.value = '';
+    state.shown[state.status] = PAGE;
+    writeUrl();
+    apply(true);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.more'), function (btn) {
+    btn.addEventListener('click', function () {
+      var panel = btn.closest('[data-panel]');
+      if (!panel) return;
+      var status = panel.dataset.panel;
+      var before = cardsOf(status).filter(function (c) { return !c.hidden; }).length;
+      btn.dataset.loading = 'true';
+      btn.textContent = '加载中…';
+      setTimeout(function () {
+        state.shown[status] += PAGE;
+        apply(false);
+        btn.dataset.loading = 'false';
+        if (!reduceMotion) {
+          var seen = 0;
+          cardsOf(status).forEach(function (c) {
+            if (c.hidden) return;
+            seen++;
+            if (seen > before) c.classList.add('is-new');
+          });
+          setTimeout(function () {
+            Array.prototype.forEach.call(panel.querySelectorAll('.card.is-new'), function (c) {
+              c.classList.remove('is-new');
+            });
+          }, 400);
+        }
+      }, 160);
+    });
+  });
+
+  readUrl();
+  if (yearSel) yearSel.value = state.year;
+  if (sortSel) sortSel.value = state.sort;
+  updateDirBtn();
+  if (state.sort !== 'default') reorderDom();
+  apply(false);
+})();
+</script>
+</body>
+</html>

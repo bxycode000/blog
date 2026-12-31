@@ -1,0 +1,27 @@
+mainSections = ["post"]
+
+[sidebar]
+  subtitle = "在记忆与赦免之间，继续阅读。"
+  avatar = "fata/images/keeper-avatar.webp"
+  avatarFallback = "fata/images/keeper-avatar.jpg"
+
+[fata]
+  preview = true
+  motto = "每一扇门后，都有一段等待被重新理解的时间。"
+  introduction = "这里保存关于创作、工具与阅读的笔记。愿穿过误解之后，仍能为人与事留下一点温柔的余地。"
+  designNote = "《海市蜃楼之馆》主题视觉初稿 · 仅装饰与叙事氛围致敬原作"
+
+[article]
+  [article.license]
+    enabled = true
+    default = "本文采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 许可协议。"
+
+[dateFormat]
+  published = "2006.01.02"
+  lastUpdated = "2006.01.02"
+
+[comments]
+  enabled = false
+
+[cookies]
+  enabled = false

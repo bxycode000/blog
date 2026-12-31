@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{- $isPost := eq .Type "post" -}}
+<article class="fata-manuscript {{ if $isPost }}main-article{{ end }}" data-reading-root>
+  <header class="fata-manuscript__header">
+    <p class="fata-eyebrow">{{ if $isPost }}AN UNFOLDED MANUSCRIPT{{ else }}A PAGE OF THE HOUSE{{ end }}</p>
+    <h1 class="article-title">{{ .Title }}</h1>
+    {{ with .Description }}<p class="fata-manuscript__description">{{ . }}</p>{{ end }}
+    <div class="fata-manuscript__meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006 · 01 · 02" }}</time>
+      <span>{{ .WordCount }} 字</span><span>{{ .ReadingTime }} 分钟阅读</span>
+      {{ with .Params.categories }}{{ range . }}<span>{{ . }}</span>{{ end }}{{ end }}
+    </div>
+  </header>
+  {{ if and $isPost .TableOfContents }}
+  <details class="fata-manuscript__mobile-toc"><summary>手稿目录 <span>展开 / 收起</span></summary>{{ .TableOfContents }}</details>
+  {{ end }}
+  <div class="fata-manuscript__rule" aria-hidden="true"><span>✧</span></div>
+  <div class="article-content">{{ .Content }}</div>
+  <footer class="fata-manuscript__footer">
+    {{ with .Params.tags }}<div class="fata-tags">{{ range . }}<a href="{{ "tags/" | relURL }}{{ . | urlize }}/"># {{ . }}</a>{{ end }}</div>{{ end }}
+    {{ if .Site.Params.article.license.enabled }}<div class="fata-license">{{ .Params.license | default .Site.Params.article.license.default | markdownify }}</div>{{ end }}
+  </footer>
+</article>
+{{ if $isPost }}
+<nav class="fata-adjacent" aria-label="相邻手稿">
+  {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><small>← 较早的手稿</small><span>{{ .Title }}</span></a>{{ end }}
+  {{ with .NextInSection }}<a href="{{ .RelPermalink }}"><small>较近的手稿 →</small><span>{{ .Title }}</span></a>{{ end }}
+</nav>
+{{ partial "photoswipe.html" . }}
+{{ end }}
+{{ end }}

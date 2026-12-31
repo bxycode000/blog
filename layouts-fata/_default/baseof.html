@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="{{ .Site.Language.Lang | default `zh-CN` }}" data-theme="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151512">
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.fata.introduction }}{{ end }}">
+  <meta name="fata-base-url" content="{{ .Site.BaseURL }}">
+  <title>{{ if .IsHome }}{{ .Site.Title }} · 记忆之馆{{ else }}{{ .Title }} · {{ .Site.Title }}{{ end }}</title>
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ partial "head/opengraph/include.html" . }}
+  {{- $ogImage := partial "helper/image" (dict "Image" .Params.image "Resources" .Resources "Context" .) -}}
+  {{- if not $ogImage.Resource }}
+  <meta property="og:image" content="{{ "images/og-cover.png" | absURL }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ .Site.Title }} · 跨境电商、自动化与阅读记录">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ "images/og-cover.png" | absURL }}">
+  {{- end }}
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32.png" | relURL }}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ "apple-touch-icon.png" | relURL }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ "favicon-192.png" | relURL }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "index.xml" | relURL }}">
+  <link rel="stylesheet" href="{{ "fata/tokens.css" | relURL }}">
+  <link rel="stylesheet" href="{{ "fata/theme.css" | relURL }}">
+  {{- $fataPath := strings.TrimPrefix .Site.Home.RelPermalink .RelPermalink -}}
+  {{- if eq $fataPath "wuyu/" }}<link rel="stylesheet" href="{{ "fata/restored-pages.css" | relURL }}"><link rel="stylesheet" href="{{ "fata/restored-wuyu.css" | relURL }}">{{ end -}}
+  {{- if eq $fataPath "friends/" }}<link rel="stylesheet" href="{{ "fata/restored-pages.css" | relURL }}"><link rel="stylesheet" href="{{ "fata/restored-friends.css" | relURL }}">{{ end -}}
+  <link rel="stylesheet" href="{{ "vendor/photoswipe/photoswipe.css" | relURL }}">
+  <script>try{if(localStorage.getItem('fata-theme')==='morning'){document.documentElement.dataset.theme='morning';document.querySelector('meta[name="theme-color"]').content='#F1EBDD';}}catch(e){}</script>
+  <script src="{{ "fata/theme.js" | relURL }}" defer></script>
+  <script src="{{ "fata/reading-rail-bridge.js" | relURL }}" defer></script>
+  <script src="{{ "js/reading-rail.js" | relURL }}" defer></script>
+  {{- block "head" . }}{{ end -}}
+</head>
+{{- $restoredClass := "" -}}
+{{- if eq $fataPath "wuyu/" }}{{ $restoredClass = " wuyu-page" }}{{ else if eq $fataPath "friends/" }}{{ $restoredClass = " friends-page" }}{{ end -}}
+<body class="fata-body {{ if .IsHome }}fata-body--home{{ end }}{{ if and .IsPage (eq .Type "post") }} fata-body--article{{ end }}{{ $restoredClass }}">
+  <a class="fata-skip-link" href="#main-content">跳到手稿正文</a>
+  <div class="fata-paper" aria-hidden="true"></div>
+  <div class="fata-shell">
+    <header class="fata-mobile-head">
+      <a href="{{ .Site.Home.RelPermalink }}" class="fata-mobile-brand"><img src="{{ .Site.Params.sidebar.avatarFallback | relURL }}" width="36" height="36" alt="">{{ .Site.Title }}<small>记忆之馆</small></a>
+      <div><button type="button" class="fata-icon-button" data-search-open aria-label="打开馆中索引">索引 <kbd>Ctrl K</kbd></button><button type="button" class="fata-icon-button fata-menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="fata-navigation">路径</button></div>
+    </header>
+    {{- block "navigation" . }}{{ partial "navigation.html" . }}{{ end }}
+    <main class="fata-main" id="main-content" tabindex="-1">{{ block "main" . }}{{ end }}</main>
+    <aside class="fata-instruments" aria-label="馆中的仪器">
+      <button class="fata-theme-toggle" type="button" data-theme-toggle aria-pressed="false"><span class="fata-theme-toggle__icon" aria-hidden="true">◐</span><span data-theme-toggle-text>让晨光照入手稿</span><small>夜馆 / 晨光</small></button>
+      {{ partial "instruments.html" . }}
+    </aside>
+  </div>
+  {{ partial "search.html" . }}
+  <div class="fata-toast" role="status" aria-live="polite" data-toast></div>
+  <div class="fata-scroll-memory" data-scroll-memory hidden><a href="#" data-scroll-memory-link>继续上次阅读 <span data-scroll-memory-title></span> →</a><button type="button" data-bookmark-clear aria-label="清除上次阅读位置">×</button></div>
+  {{- block "scripts" . }}{{ end -}}
+</body>
+</html>

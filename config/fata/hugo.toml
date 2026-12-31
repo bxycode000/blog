@@ -1,0 +1,15 @@
+# Isolated Fata build. Local previews override baseURL with --baseURL.
+theme = ["fata-morgana", "hugo-theme-stack"]
+layoutDir = "layouts-fata"
+baseURL = "https://bxycode000.github.io/blog/"
+disablePathToLower = false
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[pagination]
+  pagerSize = 8
+
+[permalinks]
+  post = "/p/:slug/"
+  page = "/:slug/"

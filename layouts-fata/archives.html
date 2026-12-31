@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{- $posts := where .Site.RegularPages "Type" "post" -}}
+<header class="fata-page-heading"><p class="fata-eyebrow">THE CATALOGUE OF DOORS</p><h1>门之目录</h1><p>每一篇手记，都是一次开启。按年月拾级而上，不必急于抵达最后一页。</p><div class="fata-page-heading__meta"><span>{{ len $posts }} 篇手稿</span><span>{{ len ($posts.GroupByDate "2006") }} 个年度章节</span></div></header>
+<div class="fata-archive">
+{{- range $posts.GroupByDate "2006" -}}
+  <section class="fata-archive__year" id="year-{{ .Key }}"><header><h2>{{ .Key }}</h2><span>{{ len .Pages }} 篇手记</span></header><div>
+  {{- range .Pages.GroupByDate "2006.01" -}}
+    <section class="fata-archive__month"><h3>{{ .Key }}<span>{{ len .Pages }} 篇</span></h3><ol>
+    {{- range .Pages -}}
+      <li><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="fata-archive__arrow" aria-hidden="true">↗</span></li>
+    {{- end -}}
+    </ol></section>
+  {{- end -}}
+  </div></section>
+{{- else -}}<p class="fata-empty">目录尚在等待第一篇手稿。</p>{{- end -}}
+</div>
+{{ partial "footer.html" . }}
+{{ end }}

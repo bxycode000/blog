@@ -1,0 +1,40 @@
+{{ define "main" }}
+{{- $posts := where .Site.RegularPages "Type" "post" -}}
+<section class="fata-foyer">
+  <div class="fata-foyer__heading"><p class="fata-eyebrow">THE FOYER <span>／</span> 门厅</p><span class="fata-foyer__edition">A READING HOUSE · VOL. 01</span></div>
+  <div class="fata-foyer__composition">
+    <div class="fata-foyer__copy">
+      <p class="fata-foyer__overline"><span></span>一本逐渐恢复颜色的记忆之书</p>
+      <h1>在时间深处，<br>为记忆留<span class="fata-title-mark">一</span>盏灯。</h1>
+      <blockquote>{{ .Site.Params.fata.motto }}</blockquote>
+      <p class="fata-foyer__intro">{{ .Site.Params.fata.introduction }}</p>
+      <div class="fata-foyer__actions"><a class="fata-door-link" href="#recent-doors"><span>开启最近的一扇门</span><span aria-hidden="true">↓</span></a><a class="fata-quiet-link" href="{{ "about/" | relURL }}">关于这座馆 <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <figure class="fata-portrait"><div class="fata-portrait__frame"><picture><source srcset="{{ "fata/images/foyer-portrait.webp" | relURL }}" type="image/webp"><img src="{{ "fata/images/foyer-portrait.jpg" | relURL }}" width="720" height="1031" alt="红发人物与微光中的小小来客，一只蝴蝶停在手边" decoding="async" fetchpriority="high"></picture></div><figcaption><span>THE LIGHT WITHIN</span><span>馆中一瞥</span></figcaption></figure>
+  </div>
+  <div class="fata-foyer__foot"><span>记忆不是答案，而是重新理解的路径。</span><span class="fata-scroll-cue"><i></i>向下，门仍未关闭</span></div>
+</section>
+<section class="fata-doors" id="recent-doors" aria-labelledby="recent-doors-title">
+  <header class="fata-section-heading"><div><p class="fata-eyebrow">RECENTLY UNLOCKED</p><h2 id="recent-doors-title">最近开启的门</h2></div><a href="{{ "archives/" | relURL }}">门之目录 <span aria-hidden="true">→</span></a></header>
+  <div class="fata-door-list">
+    {{- range $index, $post := $posts.ByDate.Reverse -}}
+    <article class="fata-door">
+      <a href="{{ .RelPermalink }}">
+        <span class="fata-door__number">{{ printf "%02d" (add $index 1) }}</span>
+        <div class="fata-door__body"><div class="fata-door__meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>{{ with index .Params.categories 0 }}<span>{{ . }}</span>{{ end }}</div><h3>{{ .Title }}</h3><p>{{ .Description | default (.Summary | plainify | truncate 100) }}</p></div>
+        <span class="fata-door__enter" aria-hidden="true">开启<br>↗</span>
+      </a>
+    </article>
+    {{- else -}}
+    <p class="fata-empty">这一间屋子暂时安静。第一篇文章到来时，门会在这里亮起。</p>
+    {{- end -}}
+  </div>
+</section>
+<nav class="fata-thresholds" aria-label="其他房间">
+  <a href="{{ "archives/" | relURL }}"><span class="fata-eyebrow">I · THE CATALOGUE</span><strong>门之目录</strong><span>按年月寻找一段手记 →</span></a>
+  <a href="{{ "friends/" | relURL }}"><span class="fata-eyebrow">II · BEYOND THE HOUSE</span><strong>馆外的灯火</strong><span>通往朋友们的所在 →</span></a>
+  <a href="{{ "about/" | relURL }}"><span class="fata-eyebrow">III · THE KEEPER</span><strong>关于守馆人</strong><span>认识文字背后的人 →</span></a>
+</nav>
+<p class="fata-preview-note">{{ .Site.Params.fata.designNote }}</p>
+{{ partial "footer.html" . }}
+{{ end }}

@@ -1,0 +1,4 @@
+{{- $src := .Destination | safeURL -}}
+{{- $image := .Page.Resources.GetMatch .Destination -}}
+{{- with $image -}}{{ $src = .RelPermalink }}{{ end -}}
+<figure class="fata-figure"><a href="{{ $src }}" class="image-link"{{ with $image }} data-pswp-width="{{ .Width }}" data-pswp-height="{{ .Height }}"{{ end }} target="_blank" rel="noopener"><img src="{{ $src }}"{{ with $image }} width="{{ .Width }}" height="{{ .Height }}"{{ end }} alt="{{ $.Text }}" loading="lazy" decoding="async"></a>{{ with .Title }}<figcaption>{{ . }}</figcaption>{{ else }}{{ with .Text }}<figcaption>{{ . }}</figcaption>{{ end }}{{ end }}</figure>

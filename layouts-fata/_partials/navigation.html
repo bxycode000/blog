@@ -1,0 +1,26 @@
+{{- $current := . -}}
+{{- $avatar := .Site.Params.sidebar.avatar -}}
+{{- $avatarFallback := .Site.Params.sidebar.avatarFallback | default $avatar -}}
+<aside class="fata-sidebar" id="fata-navigation" aria-label="馆的导航">
+  <a class="fata-brand" href="{{ .Site.Home.RelPermalink }}" aria-label="{{ .Site.Title }}，返回门厅">
+    <picture class="fata-brand__avatar"><source srcset="{{ $avatar | relURL }}" type="image/webp"><img src="{{ $avatarFallback | relURL }}" width="72" height="72" alt="{{ .Site.Title }} 的头像"></picture>
+    <span><strong>{{ .Site.Title }}</strong><small>A HOUSE OF MEMORIES</small></span>
+  </a>
+  <nav class="fata-nav" aria-label="主导航">
+    <p class="fata-eyebrow">THE HOUSE / 馆中路径</p>
+    <a href="{{ .Site.Home.RelPermalink }}" {{ if .IsHome }}aria-current="page"{{ end }}><span class="fata-nav__glyph" aria-hidden="true">{{ partial "helper/icon" "home" }}</span><span>门厅</span><small>{{ if .IsHome }}此刻{{ else }}开启{{ end }}</small></a>
+    {{- range $item := .Site.Menus.main }}
+      {{- if and (ne $item.Identifier "search") (ne $item.Name "搜索") (ne $item.URL "/") (ne $item.URL $current.Site.Home.RelPermalink) }}{{ $active := or (eq $current.RelPermalink $item.URL) ($current.IsMenuCurrent "main" $item) ($current.HasMenuCurrent "main" $item) -}}
+      <a href="{{ $item.URL }}" {{ if $active }}aria-current="page"{{ end }}><span class="fata-nav__glyph" aria-hidden="true">{{ with $item.Params.Icon }}{{ partial "helper/icon" . }}{{ end }}</span><span>{{ $item.Name }}</span><small>{{ if $active }}此刻{{ else }}开启{{ end }}</small></a>{{ end }}
+    {{- end }}
+    {{- if not (.Site.Menus.main) }}<a href="{{ "archives/" | relURL }}"><span class="fata-nav__glyph" aria-hidden="true">{{ partial "helper/icon" "archives" }}</span><span>门之目录</span></a><a href="{{ "friends/" | relURL }}"><span class="fata-nav__glyph" aria-hidden="true">{{ partial "helper/icon" "heart-handshake" }}</span><span>馆外的灯火</span></a><a href="{{ "about/" | relURL }}"><span class="fata-nav__glyph" aria-hidden="true">{{ partial "helper/icon" "user" }}</span><span>关于守馆人</span></a>{{ end }}
+    <button class="fata-search-open" type="button" data-search-open aria-keyshortcuts="Control+K Meta+K"><span class="fata-nav__glyph" aria-hidden="true">{{ partial "helper/icon" "search" }}</span><span>馆中索引</span><kbd>Ctrl K</kbd></button>
+  </nav>
+  <nav class="fata-social" aria-label="守馆人的外部链接">
+    {{- range .Site.Menus.social }}<a href="{{ .URL }}" {{ if .Params.newTab }}target="_blank" rel="noopener noreferrer"{{ end }} title="{{ .Name }}" aria-label="{{ .Name }}{{ if .Params.newTab }}（新窗口）{{ end }}">{{ partial "helper/icon" .Params.icon }}<span>{{ .Name }}</span></a>{{ end }}
+  </nav>
+  <div class="fata-sidebar__foot">
+    <p>不是每一次回望，<br>都能抵达同一个过去。</p>
+    <a href="{{ "index.xml" | relURL }}">RSS · 订阅手记 <span aria-hidden="true">↗</span></a>
+  </div>
+</aside>

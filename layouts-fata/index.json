@@ -1,0 +1,8 @@
+{{- $entries := slice -}}
+{{- range where .Site.RegularPages "Kind" "in" (slice "page" "section") -}}
+  {{- if and (not .Params.searchHidden) (ne .Layout "search") (ne .Type "reading") -}}
+    {{- $kind := "page" -}}{{- if eq .Type "post" }}{{ $kind = "post" }}{{ end -}}
+    {{- $entries = $entries | append (dict "title" .Title "url" .RelPermalink "description" (.Description | default (.Summary | plainify | truncate 160)) "type" (default "手稿" .Type) "date" (.Date.Format "2006.01.02") "kind" $kind) -}}
+  {{- end -}}
+{{- end -}}
+{{- dict "pages" $entries | jsonify -}}

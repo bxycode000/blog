@@ -30,7 +30,7 @@ jobs:
           sudo ln -sf /opt/dart-sass/sass /usr/local/bin/sass
           sass --version
       - name: Build Web
-        run: hugo -e stack --destination public/blog
+        run: hugo -e fata --destination public/blog
 
       - name: Assemble site root
         run: |

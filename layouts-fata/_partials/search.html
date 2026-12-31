@@ -1,0 +1,13 @@
+<dialog class="fata-index" data-search-dialog aria-labelledby="fata-index-title">
+  <div class="fata-index__inner">
+    <div class="fata-index__head">
+      <div><p class="fata-eyebrow">THE INDEX OF THE HOUSE</p><h2 id="fata-index-title">馆中索引</h2></div>
+      <button class="fata-icon-button" type="button" data-search-close aria-label="关闭索引">关闭 <kbd>Esc</kbd></button>
+    </div>
+    <label class="fata-index__label" for="fata-search-input">寻找一篇文章或一页手稿</label>
+    <input id="fata-search-input" class="fata-index__input" data-search-input type="search" placeholder="输入标题、摘要或分类…" autocomplete="off" spellcheck="false">
+    <p class="fata-index__hint" data-search-status>以标题与摘要检索，不发送任何搜索词。</p>
+    <div class="fata-index__results" data-search-results></div>
+    <footer><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 开启</span><span><kbd>Esc</kbd> 返回</span></footer>
+  </div>
+</dialog>
